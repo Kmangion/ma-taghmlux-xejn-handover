@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ma Taghmlu Xejn — Operator Handover</title>
+<style>
+  :root {
+    --stage:   #0A0805;
+    --panel:   #17120B;
+    --panel-2: #211909;
+    --line:    #3A2E17;
+    --gold-1:  #FFE9AE;
+    --amber:   #FFA519;
+    --amber-deep: #8A5C13;
+    --amber-dim:  #5C4413;
+    --green:   #3DDC68;
+    --red:     #FF3B41;
+    --ink:     #F5EDDC;
+    --muted:   #A18F6C;
+    --display: Impact, Haettenschweiler, "Arial Narrow Bold", "Arial Black", sans-serif;
+    --mono: ui-monospace, "SF Mono", "Cascadia Code", Consolas, Menlo, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--stage);
+    color: var(--ink);
+    font: 16px/1.65 -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  a { color: var(--amber); text-decoration: none; border-bottom: 1px solid var(--amber-deep); }
+  a:hover { color: var(--gold-1); border-color: var(--amber); }
+  code, .cmd {
+    font-family: var(--mono); font-size: .9em;
+    background: var(--panel-2); border: 1px solid var(--line);
+    padding: 2px 7px; border-radius: 6px; color: var(--gold-1);
+    white-space: nowrap;
+  }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 0 24px 80px; }
+
+  /* ================= MARQUEE HEADER ================= */
+  header {
+    position: relative;
+    padding: 46px 24px 40px;
+    text-align: center;
+    background:
+      radial-gradient(ellipse 90% 100% at 50% 0%, rgba(255,165,25,.14), transparent 60%),
+      var(--panel);
+    border-bottom: 1px solid var(--line);
+    overflow: hidden;
+  }
+  .bulbs { display: flex; justify-content: center; gap: 14px; margin: 0 auto 26px; }
+  .bulbs.bottom { margin: 30px auto 0; }
+  .bulb {
+    width: 11px; height: 11px; border-radius: 50%;
+    background: var(--amber-dim);
+    animation: chase 2.6s linear infinite;
+    animation-delay: var(--d);
+  }
+  @keyframes chase {
+    0%, 12%  { background: var(--gold-1); box-shadow: 0 0 12px rgba(255,233,174,.9), 0 0 26px rgba(255,165,25,.5); }
+    22%,100% { background: var(--amber-dim); box-shadow: none; }
+  }
+  .show-name {
+    font-family: var(--display);
+    font-size: clamp(40px, 7.5vw, 74px);
+    letter-spacing: .06em;
+    line-height: 1;
+    color: var(--gold-1);
+    text-shadow:
+      0 0 22px rgba(255,165,25,.55),
+      0 3px 0 #6E4408,
+      0 6px 18px rgba(0,0,0,.8);
+  }
+  .doc-title {
+    margin-top: 14px;
+    font-family: var(--display);
+    font-size: clamp(15px, 2.4vw, 21px);
+    letter-spacing: .45em;
+    color: var(--amber);
+  }
+  .header-note { margin-top: 18px; font-size: 13px; color: var(--muted); }
+  .header-note strong { color: var(--ink); font-weight: 600; }
+
+  /* ================= SECTIONS ================= */
+  section { margin-top: 64px; }
+  .kicker {
+    display: flex; align-items: center; gap: 16px;
+    margin-bottom: 22px;
+  }
+  .kicker::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+  .kicker h2 {
+    font-family: var(--display);
+    font-size: 24px; letter-spacing: .28em; font-weight: 400;
+    color: var(--amber);
+  }
+  p + p { margin-top: 12px; }
+  .lede { color: var(--ink); }
+  .note { font-size: 14px; color: var(--muted); margin-top: 14px; }
+  .note strong { color: var(--ink); }
+
+  /* ---- the three roles ---- */
+  .roles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .role {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
+    padding: 20px 18px;
+  }
+  .role .tag {
+    font-family: var(--display); font-size: 15px; letter-spacing: .22em;
+    color: var(--gold-1); margin-bottom: 10px;
+  }
+  .role .tag span { color: var(--amber); }
+  .role p { font-size: 14px; color: var(--muted); }
+  .role p strong { color: var(--ink); font-weight: 600; }
+
+  /* ---- startup sequence ---- */
+  .steps { display: flex; flex-direction: column; gap: 12px; counter-reset: step; }
+  .step {
+    display: grid; grid-template-columns: 92px 1fr; gap: 0;
+    background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
+    overflow: hidden;
+  }
+  .step .num {
+    counter-increment: step;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--panel-2); border-right: 1px solid var(--line);
+    font-family: var(--display); font-size: 44px; color: var(--amber);
+    text-shadow: 0 0 16px rgba(255,165,25,.4);
+  }
+  .step .num::before { content: counter(step); }
+  .step .body { padding: 18px 22px; }
+  .step h3 { font-size: 16px; font-weight: 700; letter-spacing: .02em; margin-bottom: 6px; }
+  .step h3 em { font-style: normal; color: var(--amber); }
+  .step p { font-size: 14px; color: var(--muted); }
+  .step p strong { color: var(--ink); font-weight: 600; }
+  .step.first { border-color: var(--amber-deep); box-shadow: 0 0 26px rgba(255,165,25,.12); }
+
+  /* ---- round flow strip ---- */
+  .flow {
+    display: grid; grid-template-columns: 1fr auto 1fr auto 1fr auto 1fr;
+    align-items: stretch; gap: 10px; margin-top: 6px;
+  }
+  .state {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
+    padding: 16px 14px; text-align: center;
+  }
+  .state .badge {
+    display: inline-block; font-family: var(--display); font-size: 17px;
+    letter-spacing: .24em; padding: 3px 12px; border-radius: 999px;
+    border: 1px solid var(--amber-deep); color: var(--amber);
+  }
+  .state.locked .badge { border-color: var(--green); color: var(--green); }
+  .state.reset  .badge { border-color: var(--red); color: var(--red); }
+  .state p { font-size: 13px; color: var(--muted); margin-top: 10px; }
+  .state p strong { color: var(--ink); }
+  .arrow {
+    display: flex; align-items: center; font-size: 20px; color: var(--amber-deep);
+  }
+
+  /* ---- two-column reference ---- */
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .card {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
+    padding: 22px;
+  }
+  .card h3 {
+    font-family: var(--display); font-size: 16px; letter-spacing: .22em;
+    font-weight: 400; color: var(--gold-1); margin-bottom: 14px;
+  }
+  .card ul { list-style: none; }
+  .card li {
+    font-size: 14px; color: var(--muted);
+    padding: 8px 0; border-top: 1px solid var(--line);
+  }
+  .card li:first-child { border-top: none; padding-top: 0; }
+  .card li strong { color: var(--ink); font-weight: 600; }
+  .card li .ok { color: var(--green); }
+
+  /* ---- troubleshooting ---- */
+  .trouble { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+  .trouble .row { display: grid; grid-template-columns: 5fr 7fr; }
+  .trouble .row + .row { border-top: 1px solid var(--line); }
+  .trouble .row > div { padding: 14px 20px; font-size: 14px; }
+  .trouble .sym { background: var(--panel-2); color: var(--gold-1); border-right: 1px solid var(--line); }
+  .trouble .fix { background: var(--panel); color: var(--muted); }
+  .trouble .fix strong { color: var(--ink); font-weight: 600; }
+  .trouble .head .sym, .trouble .head .fix {
+    font-family: var(--display); font-size: 13px; letter-spacing: .28em;
+    color: var(--amber); background: var(--stage);
+  }
+
+  /* ---- golden rules ---- */
+  .rules { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+  .rule {
+    position: relative;
+    background: linear-gradient(180deg, var(--panel-2), var(--panel));
+    border: 1px solid var(--amber-deep); border-radius: 12px;
+    padding: 18px 14px 16px; text-align: center;
+  }
+  .rule::before {
+    content: ""; position: absolute; top: 8px; left: 50%; transform: translateX(-50%);
+    width: 26px; height: 3px; border-radius: 2px; background: var(--amber-deep);
+  }
+  .rule .n {
+    font-family: var(--display); font-size: 26px; color: var(--amber);
+    text-shadow: 0 0 14px rgba(255,165,25,.45);
+    margin: 8px 0 8px;
+  }
+  .rule p { font-size: 13px; line-height: 1.45; color: var(--ink); }
+
+  /* ---- serial fallback strip ---- */
+  .serial {
+    margin-top: 16px; padding: 14px 20px;
+    background: var(--panel-2); border: 1px dashed var(--amber-dim); border-radius: 12px;
+    font-size: 14px; color: var(--muted);
+  }
+
+  footer {
+    margin-top: 70px; padding-top: 22px; border-top: 1px solid var(--line);
+    font-size: 13px; color: var(--muted); text-align: center;
+  }
+
+  :focus-visible { outline: 2px solid var(--gold-1); outline-offset: 3px; border-radius: 4px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .bulb { animation: none; }
+    .bulb:nth-child(4n+1) { background: var(--gold-1); box-shadow: 0 0 10px rgba(255,233,174,.7); }
+    html { scroll-behavior: auto; }
+  }
+
+  @media (max-width: 820px) {
+    .roles, .cols { grid-template-columns: 1fr; }
+    .flow { grid-template-columns: 1fr; }
+    .arrow { justify-content: center; transform: rotate(90deg); padding: 2px 0; }
+    .rules { grid-template-columns: repeat(2, 1fr); }
+    .rules .rule:last-child { grid-column: 1 / -1; }
+    .step { grid-template-columns: 64px 1fr; }
+    .step .num { font-size: 30px; }
+    .trouble .row { grid-template-columns: 1fr; }
+    .trouble .sym { border-right: none; border-bottom: 1px dashed var(--line); }
+    .trouble .head { display: none; }
+  }
+
+  @media print {
+    :root { --stage:#FFFFFF; --panel:#FFFFFF; --panel-2:#F4EFE4; --line:#C9BFA8;
+            --gold-1:#6E4408; --amber:#8A5C13; --amber-deep:#8A5C13; --amber-dim:#C9BFA8;
+            --ink:#1B1710; --muted:#4A4436; --green:#1E7A3C; --red:#A31219; }
+    body { font-size: 12px; }
+    header { padding: 20px; }
+    .show-name, .doc-title, .step .num, .rule .n { text-shadow: none; }
+    .bulb { animation: none; }
+    a { border-bottom: none; }
+    section { margin-top: 28px; page-break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="bulbs" aria-hidden="true">
+    <div class="bulb" style="--d:0s"></div><div class="bulb" style="--d:.13s"></div><div class="bulb" style="--d:.26s"></div><div class="bulb" style="--d:.39s"></div><div class="bulb" style="--d:.52s"></div><div class="bulb" style="--d:.65s"></div><div class="bulb" style="--d:.78s"></div><div class="bulb" style="--d:.91s"></div><div class="bulb" style="--d:1.04s"></div><div class="bulb" style="--d:1.17s"></div><div class="bulb" style="--d:1.3s"></div><div class="bulb" style="--d:1.43s"></div><div class="bulb" style="--d:1.56s"></div><div class="bulb" style="--d:1.69s"></div><div class="bulb" style="--d:1.82s"></div><div class="bulb" style="--d:1.95s"></div><div class="bulb" style="--d:2.08s"></div><div class="bulb" style="--d:2.21s"></div>
+  </div>
+  <h1 class="show-name">MA TAGHMLU XEJN</h1>
+  <div class="doc-title">OPERATOR HANDOVER &mdash; RUN OF SHOW</div>
+  <p class="header-note">How to start and run the wireless bottle buzzer system.
+    Written for the operator &mdash; <strong>no electronics knowledge needed</strong>.
+    Build, wiring and flashing live in the project docs.</p>
+  <div class="bulbs bottom" aria-hidden="true">
+    <div class="bulb" style="--d:1.3s"></div><div class="bulb" style="--d:1.17s"></div><div class="bulb" style="--d:1.04s"></div><div class="bulb" style="--d:.91s"></div><div class="bulb" style="--d:.78s"></div><div class="bulb" style="--d:.65s"></div><div class="bulb" style="--d:.52s"></div><div class="bulb" style="--d:.39s"></div><div class="bulb" style="--d:.26s"></div><div class="bulb" style="--d:.13s"></div><div class="bulb" style="--d:0s"></div><div class="bulb" style="--d:2.21s"></div><div class="bulb" style="--d:2.08s"></div><div class="bulb" style="--d:1.95s"></div><div class="bulb" style="--d:1.82s"></div><div class="bulb" style="--d:1.69s"></div><div class="bulb" style="--d:1.56s"></div><div class="bulb" style="--d:1.43s"></div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <section>
+    <div class="kicker"><h2>WHAT YOU ARE RUNNING</h2></div>
+    <div class="roles">
+      <div class="role">
+        <div class="tag"><span>5&times;</span> BUZZER BOTTLES</div>
+        <p>Wireless, battery-powered props. Glow <strong>golden amber</strong> when
+        armed. <strong>First valid press wins</strong>; the rest lock out and go dark.</p>
+      </div>
+      <div class="role">
+        <div class="tag"><span>1&times;</span> RECEIVER DESK</div>
+        <p>The operator box with the small screen: shows the <strong>winner, round,
+        and each bottle's status &amp; battery</strong>. Physical buttons: manual winner
+        1&ndash;5, RESET, brightness.</p>
+      </div>
+      <div class="role">
+        <div class="tag"><span>1&times;</span> LAPTOP (BRIDGE)</div>
+        <p>Runs <code>osc_bridge.py</code>: the <strong>operator web page</strong>, the
+        <strong>QLab cue trigger</strong>, and OSC out to Resolume. The game itself
+        <strong>never depends on the laptop</strong> &mdash; if it dies, play continues.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="kicker"><h2>SHOW-DAY STARTUP</h2></div>
+    <p class="lede">The order matters &mdash; the receiver must be listening before the
+    bottles wake up.</p>
+    <div class="steps" style="margin-top:18px">
+      <div class="step first">
+        <div class="num" aria-hidden="true"></div>
+        <div class="body">
+          <h3>Power the <em>RECEIVER first</em></h3>
+          <p>Wait until the screen shows <strong>READY</strong>.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="num" aria-hidden="true"></div>
+        <div class="body">
+          <h3>Power all five bottles</h3>
+          <p>Each glows golden amber within a few seconds and turns
+          <strong>amber (online)</strong> on the receiver screen.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="num" aria-hidden="true"></div>
+        <div class="body">
+          <h3>Start the bridge on the laptop</h3>
+          <p>Plug the receiver's USB into the laptop, then run
+          <code>python3 osc_bridge.py</code> in the project folder. The operator page
+          opens itself at <a href="http://localhost:8080">localhost:8080</a>; it finds the
+          receiver automatically and reconnects on its own. Other devices on the same
+          network reach it via the laptop's IP, e.g. <code>http://192.168.x.x:8080</code>.
+          First run only: <code>python3 -m pip install pyserial</code>.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="num" aria-hidden="true"></div>
+        <div class="body">
+          <h3>Check QLab</h3>
+          <p><strong>Workspace Settings &rarr; OSC Controls &rarr; "Use OSC controls" ON</strong>,
+          no passcode. The cue that must fire on a buzz has <strong>cue number 1</strong>
+          in the cue list. Sanity check: press <strong>FIRE BOTTLE 1 CUE NOW</strong> on the
+          web page &mdash; cue 1 should GO.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="num" aria-hidden="true"></div>
+        <div class="body">
+          <h3>Test before doors</h3>
+          <p>Press each bottle once: it wins, the others go dark, QLab fires.
+          <strong>RESET between rounds.</strong> Check battery percentages on the screen
+          or web page.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="kicker"><h2>RUNNING A ROUND</h2></div>
+    <div class="flow">
+      <div class="state">
+        <span class="badge">READY</span>
+        <p>All bottles amber. System armed, waiting for a press.</p>
+      </div>
+      <div class="arrow" aria-hidden="true">&#9654;</div>
+      <div class="state locked">
+        <span class="badge">LOCKED</span>
+        <p>First press wins: that bottle animates, the rest go dark, the receiver
+        shows the number, <strong>QLab cue 1 fires</strong>.</p>
+      </div>
+      <div class="arrow" aria-hidden="true">&#9654;</div>
+      <div class="state reset">
+        <span class="badge">RESET</span>
+        <p>Operator presses RESET &mdash; on the desk, the web page, or
+        <code>r</code> in the bridge window.</p>
+      </div>
+      <div class="arrow" aria-hidden="true">&#9654;</div>
+      <div class="state">
+        <span class="badge">READY</span>
+        <p>Bottles fade back to amber and send fresh battery levels. Next question.</p>
+      </div>
+    </div>
+    <p class="note"><strong>Manual winner</strong> (judge's call or a missed press): press
+    that bottle's number on the desk or the web page. Works <strong>only in READY</strong> &mdash;
+    if a winner is already locked, RESET first. Manual winners fire QLab exactly like
+    a real press.</p>
+  </section>
+
+  <section>
+    <div class="kicker"><h2>OPERATOR PAGE &amp; QLAB</h2></div>
+    <div class="cols">
+      <div class="card">
+        <h3>THE WEB PAGE &mdash; localhost:8080</h3>
+        <ul>
+          <li><strong>Winner display</strong> + round number + state badge.</li>
+          <li><strong>Bottle cards 1&ndash;5</strong>: <span style="color:var(--red)">red</span> offline,
+              <span style="color:var(--amber)">amber</span> online,
+              <span class="ok">green</span> winner &mdash; with battery bar and ACK flag.</li>
+          <li><strong>RESET ROUND</strong>, manual winner 1&ndash;5, display brightness.</li>
+          <li><strong>Live log</strong> of everything the system does.</li>
+          <li><strong>OSC TARGETS</strong> box &mdash; where <code>/buzzer/*</code> goes (Resolume etc.).</li>
+          <li><strong>QLab card</strong> &mdash; on/off, host:port, trigger event, cue number per
+              bottle. Saves to <code>osc_bridge_config.json</code>; never edit code.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>CURRENT SHOW CONFIG</h3>
+        <ul>
+          <li><strong>QLab:</strong> winner on <strong>any</strong> bottle &rarr;
+              <code>/cue/1/start</code> at <code>127.0.0.1:53000</code>.
+              QLab on another Mac? Put its IP in the QLab card.</li>
+          <li><strong>Resolume-style OSC out:</strong> <code>127.0.0.1:7000</code> gets
+              <code>/buzzer/press</code>, <code>/buzzer/winner</code>, <code>/buzzer/reset</code>,
+              <code>/buzzer/ready</code>, <code>/buzzer/online</code>, <code>/buzzer/battery</code>,
+              <code>/buzzer/heartbeat</code>.</li>
+          <li><strong>Remote control in:</strong> the bridge accepts OSC on udp/9000 &mdash;
+              <code>/buzzer/reset</code>, <code>/buzzer/winner N</code>, <code>/buzzer/brightness</code>.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="serial">
+      <strong style="color:var(--gold-1)">Serial fallback</strong> &mdash; any terminal on the
+      receiver port at <code>115200</code> baud (or just type in the bridge window):
+      <code>r</code> reset &nbsp;&middot;&nbsp; <code>1</code>&ndash;<code>5</code> manual winner
+      &nbsp;&middot;&nbsp; <code>b</code> brightness &nbsp;&middot;&nbsp; <code>?</code> help
+    </div>
+  </section>
+
+  <section>
+    <div class="kicker"><h2>BATTERIES</h2></div>
+    <div class="card">
+      <ul>
+        <li>Each bottle carries <strong>2&times; 18650 cells</strong> with a protection/charging
+            board. <strong>Charge via the bottle's charging board connector</strong>; the XIAO's own
+            USB-C is for the computer, not charging.</li>
+        <li>Battery % shows on the receiver screen and the web page, refreshed every round.</li>
+        <li><strong>0% while a bottle is on USB power with no packs connected is normal</strong> &mdash;
+            not a fault.</li>
+        <li>Pre-show: everything charged; keep the laptop and a USB cable at the desk.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <div class="kicker"><h2>IF SOMETHING GOES WRONG</h2></div>
+    <div class="trouble">
+      <div class="row head"><div class="sym">SYMPTOM</div><div class="fix">DO THIS</div></div>
+      <div class="row">
+        <div class="sym">Bottle offline / not amber</div>
+        <div class="fix">Check it's powered and charged; <strong>power-cycle the bottle</strong>.
+          The receiver must already be on.</div>
+      </div>
+      <div class="row">
+        <div class="sym">A press is missed (range)</div>
+        <div class="fix">Raise the receiver, line of sight to stage, away from bodies and metal.
+          Show-must-go-on fallback: the <strong>manual winner button</strong>.</div>
+      </div>
+      <div class="row">
+        <div class="sym">Winner button "does nothing"</div>
+        <div class="fix">The round is already <strong>LOCKED &mdash; press RESET first</strong>. By design.</div>
+      </div>
+      <div class="row">
+        <div class="sym">Page says RECEIVER NOT CONNECTED</div>
+        <div class="fix">Check the USB cable to the receiver. The bridge <strong>reconnects by
+          itself</strong> the moment it sees the receiver again.</div>
+      </div>
+      <div class="row">
+        <div class="sym">QLab cue doesn't fire</div>
+        <div class="fix">Web page &rarr; <strong>FIRE BOTTLE 1 CUE NOW</strong>. Still nothing?
+          OSC controls on, passcode off, correct host IP in the QLab card, same network.</div>
+      </div>
+      <div class="row">
+        <div class="sym">Whole system confused</div>
+        <div class="fix"><strong>RESET first.</strong> If still stuck: power everything off,
+          then <strong>receiver on first</strong>, bottles after.</div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="kicker"><h2>GOLDEN RULES</h2></div>
+    <div class="rules">
+      <div class="rule"><div class="n">1</div><p>Receiver on <strong>first</strong>, bottles second.</p></div>
+      <div class="rule"><div class="n">2</div><p>RESET between <strong>every</strong> question.</p></div>
+      <div class="rule"><div class="n">3</div><p>Winner buttons only work in <strong>READY</strong>.</p></div>
+      <div class="rule"><div class="n">4</div><p>The laptop is optional &mdash; the game never depends on it.</p></div>
+      <div class="rule"><div class="n">5</div><p>Diagram vs registry? <strong>The registry is right.</strong></p></div>
+    </div>
+  </section>
+
+  <footer>
+    Source of truth: <a href="https://github.com/Kmangion/ma-taghmlux-xejn-buzzer">github.com/Kmangion/ma-taghmlux-xejn-buzzer</a>
+    &nbsp;&middot;&nbsp; device identities &amp; flash commands: DEVICE_REGISTRY.md
+    &nbsp;&middot;&nbsp; commissioned 2026-07-08
+  </footer>
+
+</div>
+</body>
+</html>
